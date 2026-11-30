@@ -1,5 +1,12 @@
-# EngCalc – build an Android APK automatically on every push.
-# Download: GitHub ▸ Actions ▸ latest "Build APK" run ▸ Artifacts ▸ EngCalc-apk
+# EngCalc – build the Android APK automatically on every push to GitHub.
+#
+# DOWNLOAD (always the newest APK, same link every time):
+#   https://github.com/arifulislamsccl-sudo/ec/releases/latest/download/EngCalc.apk
+#
+# Every build is signed with the same permanent key (stored at the bottom of this file),
+# so a new APK installs OVER the old app – no need to uninstall.
+# (Optional: to use your own private key instead, add repository secrets
+#  KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.)
 name: Build APK
 
 on:
@@ -7,13 +14,55 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write          # needed to publish the APK as a GitHub Release
+
 jobs:
   build:
     runs-on: ubuntu-latest
     env:
       APP_NAME: EngCalc
       APP_ID: com.arif.engcalc
-      HAS_KEY: ${{ secrets.KEYSTORE_BASE64 != '' }}
+      HAS_SECRET_KEY: ${{ secrets.KEYSTORE_BASE64 != '' }}
+      ENGCALC_KEY: >-
+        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
 
     steps:
       - name: Get the app files
@@ -34,7 +83,8 @@ jobs:
         run: |
           mkdir -p www
           cp index.html app.js engine.js data.js manifest.webmanifest sw.js www/
-          cp -r icons fonts www/
+          cp -r icons www/
+          if [ -d fonts ]; then cp -r fonts www/; fi
 
       - name: Create the Android project (Capacitor)
         run: |
@@ -58,31 +108,62 @@ jobs:
           sed -i "s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
           chmod +x android/gradlew
 
-      - name: Build APK (debug – no key needed)
-        if: env.HAS_KEY != 'true'
-        run: |
-          cd android
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../EngCalc.apk
-
-      - name: Build signed APK (release – uses your secret key)
-        if: env.HAS_KEY == 'true'
+      - name: Choose signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+          if [ "$HAS_SECRET_KEY" = "true" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > sign.jks
+            echo "KS_PASS=$KEYSTORE_PASSWORD" >> $GITHUB_ENV
+            echo "KS_ALIAS=$KEY_ALIAS"        >> $GITHUB_ENV
+            echo "KS_KEYPASS=$KEY_PASSWORD"   >> $GITHUB_ENV
+          else
+            echo "$ENGCALC_KEY" | tr -d ' \n' | base64 -d > sign.jks
+            echo "KS_PASS=EngCalc2026key"     >> $GITHUB_ENV
+            echo "KS_ALIAS=engcalc"           >> $GITHUB_ENV
+            echo "KS_KEYPASS=EngCalc2026key"  >> $GITHUB_ENV
+          fi
+
+      - name: Build & sign the APK
+        run: |
           cd android
           ./gradlew assembleRelease --no-daemon
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-          "$BT/apksigner" sign --ks ../release.jks --ks-pass "pass:$KEYSTORE_PASSWORD" \
-            --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASSWORD" --out ../EngCalc.apk aligned.apk
-          rm -f ../release.jks
+          "$BT/apksigner" sign --ks ../sign.jks --ks-pass "pass:$KS_PASS" \
+            --ks-key-alias "$KS_ALIAS" --key-pass "pass:$KS_KEYPASS" --out ../EngCalc.apk aligned.apk
+          "$BT/apksigner" verify ../EngCalc.apk
+          rm -f ../sign.jks
 
-      - name: Upload APK (Actions ▸ Artifacts)
+      - name: Publish APK as the latest GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: EngCalc APK v1.${{ github.run_number }}
+          make_latest: true
+          files: EngCalc.apk
+          body: |
+            📱 **EngCalc Android app – version 1.${{ github.run_number }}**
+
+            Download: **EngCalc.apk** below (or always-newest link:
+            https://github.com/${{ github.repository }}/releases/latest/download/EngCalc.apk)
+
+            Install over the old app – your data stays. If Android asks, allow "Install unknown apps" for your browser.
+
+            Design & Developed by Md. Ariful Islam
+
+      - name: Keep only the 5 newest APK releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --repo "${{ github.repository }}" --limit 100 --json tagName --jq '.[].tagName' \
+            | grep '^apk-' | sort -t- -k2 -n -r | tail -n +6 \
+            | while read t; do gh release delete "$t" --repo "${{ github.repository }}" --cleanup-tag --yes || true; done
+
+      - name: Also keep a copy in Actions ▸ Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: EngCalc-apk
