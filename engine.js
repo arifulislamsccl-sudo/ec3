@@ -187,6 +187,7 @@
       const math1 = (f, chk) => { const x = N(0); if (isErr(x)) return x; if (chk && !chk(x)) return E.NUM; const r = f(x); return isFinite(r) ? r : E.NUM; };
       switch (name) {
         case "IF": { const c = V(0); if (isErr(c)) return c; const t = bool(c); if (isErr(t)) return t; return t ? (args.length > 1 ? this.ev(args[1], sh) : true) : (args.length > 2 ? this.ev(args[2], sh) : false); }
+        case "CHOOSE": { const k = N(0); if (isErr(k)) return k; const i = Math.floor(k); if (i < 1 || i >= args.length) return E.VALUE; return this.ev(args[i], sh); }
         case "IFERROR": { const v = V(0); return isErr(v) ? this.ev(args[1], sh) : v; }
         case "ISERROR": return isErr(V(0));
         case "ISNA": { const v = V(0); return isErr(v) && v.code === "#N/A"; }
