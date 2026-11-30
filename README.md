@@ -1,6 +1,6 @@
 # Engineering Calculators – Mobile App (PWA)
 
-৯৬টা mechanical, process, maintenance, energy ও project engineering calculator।
+১০১টা mechanical, process, maintenance, energy ও project engineering calculator।
 Internet ছাড়াও চলে। শুধু হলুদ input ঘর বদলানো যায়।
 
 ## ফাইলগুলো
